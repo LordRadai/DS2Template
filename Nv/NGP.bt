@@ -1,0 +1,296 @@
+//------------------------------------------------
+//--- 010 Editor Binary Template
+//
+//  File: NGP.bt
+//  Authors: Radai
+//  Version: 1.0.0
+//  Purpose: DS2 navigation meshes (PC, version 2)
+//  Category: FRPG2
+//  File Mask: *.ngp
+//  ID Bytes: 4E 56 47 32
+//------------------------------------------------
+
+LittleEndian();
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+} DL_VECTOR3 <read=ReadVector3>;
+
+string ReadVector3(DL_VECTOR3& data)
+{
+    string buf;
+    SPrintf(buf, "%.3f , %.3f, %.3f", data.x, data.y, data.z);
+    return buf;
+}
+
+typedef struct {
+    DL_VECTOR3 min;
+    DL_VECTOR3 max;
+} DL_AABB <read=ReadAabb>;
+
+string ReadAabb(DL_AABB& data)
+{
+    string buf;
+    SPrintf(buf, "(%s) - (%s)", ReadVector3(data.min), ReadVector3(data.max));
+    return buf;
+}
+
+// NvLocationIdUtil
+//   NaviData : (dataIdx << 24) | 0xFFFFFF
+//   NaviParts: (dataIdx << 24) | (partsIdx << 17) | 0x1FFFF
+//   NaviPoly : (dataIdx << 24) | (partsIdx << 17) | polyIdx
+//   NaviNode : (dataIdx << 24) | (partsIdx << 17) | 0x8000 | nodeIdx
+//   NaviGate : 0x40000000 | (dataIdx << 24) | (partsIdxA << 17) | (partsIdxB << 10) | gateIdx
+string ReadLocationId(uint id)
+{
+    string buf;
+    if (id & 0x40000000)
+        SPrintf(buf, "Gate data:%d parts:%d/%d gate:%d", (id >> 24) & 0x3F, (id >> 17) & 0x7F, (id >> 10) & 0x7F, id & 0x3FF);
+    else if ((id & 0xFFFFFF) == 0xFFFFFF)
+        SPrintf(buf, "Data data:%d", (id >> 24) & 0x3F);
+    else if ((id & 0x1FFFF) == 0x1FFFF)
+        SPrintf(buf, "Parts data:%d parts:%d", (id >> 24) & 0x3F, (id >> 17) & 0x7F);
+    else if (id & 0x8000)
+        SPrintf(buf, "Node data:%d parts:%d node:%d", (id >> 24) & 0x3F, (id >> 17) & 0x7F, id & 0x7FFF);
+    else
+        SPrintf(buf, "Poly data:%d parts:%d poly:%d", (id >> 24) & 0x3F, (id >> 17) & 0x7F, id & 0x7FFF);
+    return buf;
+}
+
+typedef uint NV_LOCATION_ID <format=hex, read=ReadLocationIdT>;
+
+string ReadLocationIdT(NV_LOCATION_ID& id)
+{
+    return ReadLocationId(id);
+}
+
+//------------------------------------------------
+
+typedef struct {
+    SetBackColor(cLtRed);
+
+    char magic[4]; Assert(magic == "NVG2");
+    ushort majorVersion; Assert(majorVersion == 2, "Only the 64-bit version 2 layout is supported");
+    ushort minorVersion; Assert(minorVersion == 0);
+    int partsNum;
+    int gateNum;
+    int gateConnectionNum;
+    int crossNodeNum;
+    int partsGateIdxNum;
+    NV_LOCATION_ID locationId;
+    uquad pGates <format=hex>;
+    uquad pGateConnections <format=hex>;
+    uquad pCrossNodes <format=hex>;
+    uquad pPartsGateIdx <format=hex>;
+    uquad pParts[partsNum] <format=hex, optimize=false>;
+} tag_NGP_HEADER_ST;
+
+// NvNaviGraphGate
+typedef struct {
+    SetBackColor(cLtGreen);
+
+    DL_VECTOR3 position;
+    NV_LOCATION_ID locationId;          // Hash key in NvNaviGraphWorld
+    int crossNodeNum;                   // Cross nodes per side
+    short crossNodeStartIdx[2];         // Into crossNodes, [0] = partsA side, [1] = partsB side
+    NV_LOCATION_ID partsLocationId[2];  // partsA, partsB
+    short connectionNum;                // Asserts if > 31
+    short connectionStartIdx;           // Into gateConnections
+} tag_NV_NAVIGATE_ST <read=ReadNaviGate>;
+
+string ReadNaviGate(tag_NV_NAVIGATE_ST& data)
+{
+    string buf;
+    SPrintf(buf, "parts %d <-> %d, cross:%d, conn:%d", (data.partsLocationId[0] >> 17) & 0x7F, (data.partsLocationId[1] >> 17) & 0x7F, data.crossNodeNum, data.connectionNum);
+    return buf;
+}
+
+typedef struct {
+    SetBackColor(cAqua);
+
+    NV_LOCATION_ID naviNodeLocationId;
+    int gateIdx;                        // 0x3FF = none
+    float cost;                         // FLT_MAX = impassable until the cost updater runs
+} tag_NV_NAVIGATE_CONNECTION_ST <read=ReadGateConnection>;
+
+string ReadGateConnection(tag_NV_NAVIGATE_CONNECTION_ST& data)
+{
+    string buf;
+    SPrintf(buf, "-> gate %d, cost %g", data.gateIdx, data.cost);
+    return buf;
+}
+
+typedef struct {
+    uint sizeClass : 3;     // Compared against the walker's class, 7 on most polys
+    uint type : 4;          // 0x78 group: 0 normal, 1..11 special (ladder, door, wall fall, ...)
+    uint bVar7 : 1;
+    uint bVar8 : 1;
+    uint bVar9 : 1;
+    uint bVar10 : 1;
+    uint unused : 21;
+} tag_NV_NAVIPOLY_ATTRIBUTE_ST <read=ReadAttribute>;
+
+string ReadAttribute(tag_NV_NAVIPOLY_ATTRIBUTE_ST& data)
+{
+    string buf;
+    SPrintf(buf, "size:%d type:%d flags:%d%d%d%d", data.sizeClass, data.type, data.bVar7, data.bVar8, data.bVar9, data.bVar10);
+    return buf;
+}
+
+// Edge refs are (naviNodeIdx << 1) | side in version 2, side = which naviPolyIdx of the node is this poly
+typedef struct {
+    short vertexIdx[3];
+    ushort edgeRef[3];      // 0x7FFF = none
+} tag_NV_NAVIPOLY_ST <read=ReadNaviPoly>;
+
+string ReadNaviPoly(tag_NV_NAVIPOLY_ST& data)
+{
+    string buf;
+    SPrintf(buf, "v(%d, %d, %d) node(%d, %d, %d)", data.vertexIdx[0], data.vertexIdx[1], data.vertexIdx[2], data.edgeRef[0] >> 1, data.edgeRef[1] >> 1, data.edgeRef[2] >> 1);
+    return buf;
+}
+
+typedef struct {
+    short vertexIdx[2];
+    short adjNodeIdx0[2];   // Other two edges of naviPolyIdx[0], 0x7FFF = none
+    short adjNodeIdx1[2];   // Other two edges of naviPolyIdx[1], 0x7FFF = none
+    short naviPolyIdx[2];   // 0x7FFF = border edge
+} tag_NV_NAVINODE_ST <read=ReadNaviNode>;
+
+string ReadNaviNode(tag_NV_NAVINODE_ST& data)
+{
+    string buf;
+    SPrintf(buf, "v(%d, %d) poly(%d, %d)", data.vertexIdx[0], data.vertexIdx[1], data.naviPolyIdx[0], data.naviPolyIdx[1]);
+    return buf;
+}
+
+// KD tree over polys, root is node 0, split axis alternates X (even depth) and Z (odd depth)
+typedef struct {
+    float split;
+    short leftIdx;
+    short rightIdx;
+    short polyNum;          // Leaf when > 0
+    ushort polyStartIdx;    // Into polyTreeIdx
+} tag_NV_NAVIPOLY_TREE_NODE_ST <read=ReadTreeNode>;
+
+string ReadTreeNode(tag_NV_NAVIPOLY_TREE_NODE_ST& data)
+{
+    string buf;
+    if (data.polyNum > 0)
+        SPrintf(buf, "leaf %d polys @%d", data.polyNum, data.polyStartIdx);
+    else
+        SPrintf(buf, "%.3f (%d, %d)", data.split, data.leftIdx, data.rightIdx);
+    return buf;
+}
+
+// NvNaviGraphParts
+typedef struct {
+    SetBackColor(cLtBlue);
+
+    local quad start <hidden=true> = FTell();
+
+    NV_LOCATION_ID locationId;          // Hash key in NvNaviGraphWorld
+    uint partsSize <format=hex>;
+    uquad pMapEntityStorage <format=hex>; // Runtime, zeroed by LoadFromMemory
+    DL_AABB aabb;
+    int vertexNum;
+    short naviPolyNum;
+    short naviNodeNum;
+    short gateNum;
+    short gateStartIdx;
+    ubyte bVar34; Assert(bVar34 == 1);
+    ubyte pad35[3] <hidden=true>;
+    uquad pad38 <hidden=true>; Assert(pad38 == 0);
+    uquad pVertices <format=hex>;
+    uquad pAttributes <format=hex>;
+    uquad pNaviPolys <format=hex>;
+    uquad pNaviNodes <format=hex>;
+    uquad pPolyTree <format=hex>;
+    uquad pPolyTreeIdx <format=hex>;
+
+    FSeek(pVertices);
+    SetBackColor(cLtGray);
+    DL_VECTOR3 vertices[vertexNum];
+
+    FSeek(pAttributes);
+    SetBackColor(cLtYellow);
+    tag_NV_NAVIPOLY_ATTRIBUTE_ST attributes[naviPolyNum];
+
+    FSeek(pNaviPolys);
+    SetBackColor(cLtPurple);
+    tag_NV_NAVIPOLY_ST naviPolys[naviPolyNum];
+
+    FSeek(pNaviNodes);
+    SetBackColor(cLtGreen);
+    tag_NV_NAVINODE_ST naviNodes[naviNodeNum];
+
+    local int treeNodeNum <hidden=true> = (pPolyTreeIdx - pPolyTree) / 0xC;
+    local int treeIdxNum <hidden=true> = 0;
+    local int i <hidden=true>;
+    local int end <hidden=true>;
+    for (i = 0; i < treeNodeNum; i++)
+    {
+        end = ReadShort(pPolyTree + i * 0xC + 8) + ReadUShort(pPolyTree + i * 0xC + 0xA);
+        if (ReadShort(pPolyTree + i * 0xC + 8) > 0 && end > treeIdxNum)
+            treeIdxNum = end;
+    }
+
+    FSeek(pPolyTree);
+    SetBackColor(cAqua);
+    tag_NV_NAVIPOLY_TREE_NODE_ST polyTree[treeNodeNum];
+
+    if (treeIdxNum > 0)
+    {
+        FSeek(pPolyTreeIdx);
+        SetBackColor(cLtAqua);
+        ushort polyTreeIdx[treeIdxNum];
+    }
+
+    FSeek(start + partsSize);
+} tag_NGP_PARTS_ST <read=ReadParts>;
+
+string ReadParts(tag_NGP_PARTS_ST& data)
+{
+    string buf;
+    SPrintf(buf, "%s, polys:%d nodes:%d gates:%d", ReadLocationId(data.locationId), data.naviPolyNum, data.naviNodeNum, data.gateNum);
+    return buf;
+}
+
+//------------------------------------------------
+
+tag_NGP_HEADER_ST header;
+
+if (header.gateNum > 0)
+{
+    FSeek(header.pGates);
+    tag_NV_NAVIGATE_ST gates[header.gateNum];
+}
+
+if (header.gateConnectionNum > 0)
+{
+    FSeek(header.pGateConnections);
+    tag_NV_NAVIGATE_CONNECTION_ST gateConnections[header.gateConnectionNum];
+}
+
+if (header.crossNodeNum > 0)
+{
+    FSeek(header.pCrossNodes);
+    SetBackColor(cYellow);
+    NV_LOCATION_ID crossNodes[header.crossNodeNum];
+}
+
+if (header.partsGateIdxNum > 0)
+{
+    FSeek(header.pPartsGateIdx);
+    SetBackColor(cLtYellow);
+    short partsGateIdx[header.partsGateIdxNum];
+}
+
+local int i;
+for (i = 0; i < header.partsNum; i++)
+{
+    FSeek(header.pParts[i]);
+    tag_NGP_PARTS_ST parts;
+}
