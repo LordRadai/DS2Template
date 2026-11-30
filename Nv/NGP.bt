@@ -25,18 +25,6 @@ string ReadVector3(DL_VECTOR3& data)
     return buf;
 }
 
-typedef struct {
-    DL_VECTOR3 min;
-    DL_VECTOR3 max;
-} DL_AABB <read=ReadAabb>;
-
-string ReadAabb(DL_AABB& data)
-{
-    string buf;
-    SPrintf(buf, "(%s) - (%s)", ReadVector3(data.min), ReadVector3(data.max));
-    return buf;
-}
-
 // NvLocationIdUtil
 //   NaviData : (dataIdx << 24) | 0xFFFFFF
 //   NaviParts: (dataIdx << 24) | (partsIdx << 17) | 0x1FFFF
@@ -194,7 +182,8 @@ typedef struct {
     NV_LOCATION_ID locationId;          // Hash key in NvNaviGraphWorld
     uint partsSize <format=hex>;
     uquad pMapEntityStorage <format=hex>; // Runtime, zeroed by LoadFromMemory
-    DL_AABB aabb;
+    DL_VECTOR3 min;
+    DL_VECTOR3 max;
     int vertexNum;
     short naviPolyNum;
     short naviNodeNum;
