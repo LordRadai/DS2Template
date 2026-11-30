@@ -1,5 +1,6 @@
-local uint ptrSize = 8;
-typedef uquad pointer;
+#include "../../Pointer.bt"
+
+local uint ptrSize = sizeof(Pointer);
 
 void PadToAlignment(int iAlignment)
 {

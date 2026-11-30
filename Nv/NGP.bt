@@ -180,7 +180,7 @@ typedef struct {
     short gateStartIdx;
     ubyte bVar34; Assert(bVar34 == 1);
     ubyte pad35[3] <hidden=true>;
-    byte pad38[8] <hidden=true>;
+    uquad pad38 <hidden=true>; Assert(pad38 == 0);
     Pointer pVertices <format=hex>;
     Pointer pAttributes <format=hex>;
     Pointer pNaviPolys <format=hex>;

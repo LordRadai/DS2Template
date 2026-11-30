@@ -1,5 +1,7 @@
-local uint ptrSize = 4;
-typedef uint pointer;
+#define INT_PTR
+#include "../../Pointer.bt"
+
+local uint ptrSize = sizeof(Pointer);
 
 void PadToAlignment(int iAlignment)
 {

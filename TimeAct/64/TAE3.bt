@@ -13,6 +13,8 @@
 
 LittleEndian();
 
+#include "../../Pointer.bt"
+
 void PadToAlignment(int iAlignment)
 {
     local quad pPos = FTell();
@@ -33,7 +35,7 @@ typedef struct
     
     int type;
     FSkip(4);
-    quad argsOffset <format=hex>;
+    Pointer argsOffset <format=hex>;
     
     FSeek(argsOffset);
     local int bakColor = GetBackColor();
@@ -59,9 +61,9 @@ typedef struct
 {
     SetForeColor(cLtYellow);
     
-    quad startTimeOffset <format=hex>;
-    quad endTimeOffset <format=hex>;
-    quad eventDataOffset <format=hex>;
+    Pointer startTimeOffset <format=hex>;
+    Pointer endTimeOffset <format=hex>;
+    Pointer eventDataOffset <format=hex>;
     
     local int bak = FTell();
     
@@ -92,9 +94,9 @@ typedef struct
     
     int groupTypeId;
     FSkip(4);
-    quad offsetOffset <format=hex>;
-    quad unkOffset10  <format=hex>;
-    quad unkOffset18  <format=hex>;
+    Pointer offsetOffset <format=hex>;
+    Pointer unkOffset10  <format=hex>;
+    Pointer unkOffset18  <format=hex>;
 } EventGroupData <read=ReadEventGroupData>;
 
 string ReadEventGroupData(EventGroupData& data)
@@ -110,7 +112,7 @@ typedef struct
 {
     SetForeColor(cYellow);
     
-    quad eventOffset <format=hex>;
+    Pointer eventOffset <format=hex>;
     
     local int bak = FTell();
     
@@ -133,8 +135,8 @@ typedef struct
     
     int numEvents;
     FSkip(4);
-    quad eventsPtrOffset <format=hex>;
-    quad groupDataOffset <format=hex>;
+    Pointer eventsPtrOffset <format=hex>;
+    Pointer groupDataOffset <format=hex>;
     int64 isReadable;
     
     local int bak = FTell();
@@ -187,10 +189,10 @@ typedef struct
 {
     SetForeColor(cDkAqua);
     
-    quad eventsOffset <format=hex>;
-    quad eventGroupsOffset <format=hex>;
-    quad timesOffset <format=hex>;
-    quad animDataOffset <format=hex>;
+    Pointer eventsOffset <format=hex>;
+    Pointer eventGroupsOffset <format=hex>;
+    Pointer timesOffset <format=hex>;
+    Pointer animDataOffset <format=hex>;
     int eventCount;
     int eventGroupCount;
     int timeCount;
@@ -228,7 +230,7 @@ typedef struct
     
     int id;
     FSkip(4);
-    quad timeActDataOffset <format=hex>;
+    Pointer timeActDataOffset <format=hex>;
     
     local int bak = FTell();
     
@@ -251,7 +253,7 @@ typedef struct
 {
     int startId;
     int endId;
-    quad timeActTracksOffset <format=hex>;
+    Pointer timeActTracksOffset <format=hex>;
     
     local int bak = FTell();
     
@@ -276,7 +278,7 @@ typedef struct
     
     int groupCount;
     FSkip(4);
-    quad taeGroupsOffset <format=hex>;
+    Pointer taeGroupsOffset <format=hex>;
     
     FSeek(taeGroupsOffset);
     TimeActTrackGroup groups[groupCount] <optimize=false>;
@@ -297,12 +299,12 @@ typedef struct
     
     int fileId;
     int numTimeActTracks;
-    quad tracksOffset <format=hex>;
-    quad lookupTableOffset <format=hex>;
-    quad unkOffset68 <format=hex>;
+    Pointer tracksOffset <format=hex>;
+    Pointer lookupTableOffset <format=hex>;
+    Pointer unkOffset68 <format=hex>;
     int numTimeActDatas;
     FSkip(4);
-    quad timeActDatasOffset <format=hex>;
+    Pointer timeActDatasOffset <format=hex>;
     
     FSeek(tracksOffset);
     TimeActTrack timeActTrack[numTimeActTracks] <optimize=false>;
@@ -329,15 +331,15 @@ typedef struct(quad tracksOffset)
     
     int iVar80;
     FSkip(4);
-    quad skeletonFileIdOffset <format=hex>;
+    Pointer skeletonFileIdOffset <format=hex>;
     int skeletonFileId;
     int sibFileId;
-    quad fileDataOffset <format=hex>;
+    Pointer fileDataOffset <format=hex>;
     int iVarA0;
     FSkip(4);
-    quad namesOffset <format=hex>;
-    quad skeletonNameOffset <format=hex>;
-    quad sibNameOffset <format=hex>;
+    Pointer namesOffset <format=hex>;
+    Pointer skeletonNameOffset <format=hex>;
+    Pointer sibNameOffset <format=hex>;
     
     local int bak = FTell();
     
@@ -365,10 +367,10 @@ byte bVar6;
 byte is64Bit;
 int version <format=hex>;
 int fileSize;
-quad fileFlagsOffset <format=hex>;
+Pointer fileFlagsOffset <format=hex>;
 int64 isReadable;
-quad fileDataOffset <format=hex>;
-quad animFileInfoOffset <format=hex>;
+Pointer fileDataOffset <format=hex>;
+Pointer animFileInfoOffset <format=hex>;
 int64 iVar30;
 int64 iVar38;
 

@@ -1,0 +1,21 @@
+//------------------------------------------------
+//--- 010 Editor v9.0.2 Binary Template
+//
+//      File: Pointer.bt
+//   Authors: Radai
+//   Purpose: Serialized pointer type shared by all templates.
+//            Pointer is 8 bytes (uquad) by default. Templates for files
+//            with 4-byte pointers (32-bit PC, PS3) #define INT_PTR
+//            before including this file.
+//------------------------------------------------
+
+#ifndef POINTER_BT
+#define POINTER_BT
+
+#ifdef INT_PTR
+typedef uint  Pointer <format=hex>;
+#else
+typedef uquad Pointer <format=hex>;
+#endif
+
+#endif // POINTER_BT

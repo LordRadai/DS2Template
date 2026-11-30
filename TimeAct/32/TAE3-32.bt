@@ -13,6 +13,9 @@
 
 LittleEndian();
 
+#define INT_PTR
+#include "../../Pointer.bt"
+
 #include "TAE3_EventDataDS2-32.bt"
 
 typedef struct {
@@ -36,8 +39,8 @@ typedef struct {
     quad unk58; Assert(unk58 == 0);
     int fileID;
     int animCount;
-    uint32 animsOffset <format=hex, bgcolor=cLtBlue>;
-    uint32 animGroupsOffset <format=hex, bgcolor=cLtGreen>;
+    Pointer animsOffset <format=hex, bgcolor=cLtBlue>;
+    Pointer animGroupsOffset <format=hex, bgcolor=cLtGreen>;
     uint32 unk60;
     uint32 animCount2; Assert(animCount2 == animCount);
     quad firstAnimOffset <format=hex>;
@@ -51,8 +54,8 @@ typedef struct {
     uint32 unkA8 <format=hex>; Assert(unkA8 == 0xA0);
     uint32 unkB0 <format=hex>;
     uint32 unkB8 <format=hex>;
-    uint32 skeletonNameOffset <format=hex, bgcolor=cRed>;
-    uint32 sibNameOffset <format=hex, bgcolor=cRed>;
+    Pointer skeletonNameOffset <format=hex, bgcolor=cRed>;
+    Pointer sibNameOffset <format=hex, bgcolor=cRed>;
     if (skeletonNameOffset != 0 && sibNameOffset != 0) {
         uint32 unkC0 <format=hex>; Assert(unkC0 == 0);
         uint32 unkC4 <format=hex>; Assert(unkC4 == 0);
@@ -75,9 +78,9 @@ typedef struct {
 
 
 typedef struct {
-    uint32 startTimeOffset <format=hex, bgcolor=cAqua>; Assert(startTimeOffset != 0);
-    uint32 endTimeOffset <format=hex, bgcolor=cAqua>;
-    uint32 eventDataOffset <format=hex>;
+    Pointer startTimeOffset <format=hex, bgcolor=cAqua>; Assert(startTimeOffset != 0);
+    Pointer endTimeOffset <format=hex, bgcolor=cAqua>;
+    Pointer eventDataOffset <format=hex>;
     
     uint32 padding_16 <hidden=true>;
     local quad pos = FTell();
@@ -93,8 +96,8 @@ typedef struct {
 
 typedef struct {
     uint32 count;
-    uint32 offsetsOffset <format=hex>;
-    uint32 groupOffset <format=hex>;
+    Pointer offsetsOffset <format=hex>;
+    Pointer groupOffset <format=hex>;
     uint32 unk18 <hidden=false, fgcolor=cGray>; Assert(unk18 == 0);
     
     local quad pos = FTell();
@@ -102,7 +105,7 @@ typedef struct {
     uint32 eventType <bgcolor=cSilver>;
     quad unkFromOff <hidden=false, bgcolor=cSilver, fgcolor=cSilver>; //Assert(zero == 0);
     if (count > 0)
-        int eventOffsets[count] <format=hex, bgcolor=cSilver>;
+        Pointer eventOffsets[count] <format=hex, bgcolor=cSilver>;
     //Padding padding(0x10) <bgcolor=cSilver>;
     FSeek(pos);
 } EventGroup <bgcolor=cGray, optimize=false>;
@@ -110,10 +113,10 @@ typedef struct {
 
 typedef struct (byte hasFilename) {
     uint32 reference;
-    uint32 fileNameOffsetOffset <format=hex>; //Assert(fileNameOffsetOffset == FTell());
+    Pointer fileNameOffsetOffset <format=hex>; //Assert(fileNameOffsetOffset == FTell());
     uint32 padding_07 <hidden=true>; Assert(padding_07 == 0);
     uint32 padding_08 <hidden=true>; Assert(padding_08 == 0);
-    uint32 fileNameOffset <format=hex>;
+    Pointer fileNameOffset <format=hex>;
     int unk18;
     int unk1C;
     //quad unk20 <hidden=true>; Assert(unk20 == 0);
@@ -135,14 +138,14 @@ typedef struct (byte hasFilename) {
 typedef struct {
     local quad padding_03 <hidden=true> = FTell();
     uint32 padding_10 <hidden=true>;
-    uint32 eventHeadersOffset <format=hex>;
+    Pointer eventHeadersOffset <format=hex>;
     local quad padding_04 <hidden=true> = FTell();
     uint32 padding_11 <hidden=true>;
-    uint32 eventGroupsOffset <format=hex, bgcolor=cGray>;
+    Pointer eventGroupsOffset <format=hex, bgcolor=cGray>;
     local quad padding_05 <hidden=true> = FTell();
     uint32 padding_12 <hidden=true>;
-    uint32 timesOffset <format=hex, bgcolor=cAqua>;
-    uint32 animFileOffset <format=hex, bgcolor=cLtYellow>;
+    Pointer timesOffset <format=hex, bgcolor=cAqua>;
+    Pointer animFileOffset <format=hex, bgcolor=cLtYellow>;
     int unk2C <hidden=true, fgcolor=cPurple>; Assert(unk2C == 0);
     local quad reset_01 <hidden=true> = FTell();
     FSeek(padding_03);
@@ -178,7 +181,7 @@ typedef struct {
 
 typedef struct {
     uint32 id;
-    uint32 animOffset <format=hex, bgcolor=cPurple>;
+    Pointer animOffset <format=hex, bgcolor=cPurple>;
     uint32 padding_01 <hidden=true>;
     uint32 padding_02 <hidden=true>;
 
@@ -198,7 +201,7 @@ wstring ReadAnimation(Animation& anim) {
 typedef struct {
     int startID;
     int endID;
-    uint32 animOffset <format=hex>;
+    Pointer animOffset <format=hex>;
     uint32 padding_20 <hidden=true>; 
 } AnimGroup <read=ReadAnimGroup>;
 
@@ -211,7 +214,7 @@ string ReadAnimGroup(AnimGroup& group) {
 
 typedef struct {
     uint32 groupCount;
-    uint32 groupsOffset <format=hex>;
+    Pointer groupsOffset <format=hex>;
     
     if (groupCount > 0) {
         local quad pos <hidden=true> = FTell();

@@ -178,7 +178,7 @@ typedef struct(int iAlignment, quad cStart)
 {      
     int m_count;
     PadToAlignment(8);
-    quad m_pData <format=hex>;
+    Pointer m_pData <format=hex>;
     
     if (m_count > 0)
     {
@@ -193,7 +193,7 @@ typedef struct(int iAlignment, quad cStart)
 {      
     int m_count;
     PadToAlignment(8);    
-    pointer m_pData <format=hex>;
+    Pointer m_pData <format=hex>;
     
     if (m_count > 0)
     {
@@ -208,7 +208,7 @@ typedef struct(int iAlignment, quad cStart)
 {
     int m_count;
     PadToAlignment(8);
-    pointer m_pData <format=hex>;
+    Pointer m_pData <format=hex>;
     
     if (m_count > 0)
     {    
@@ -223,7 +223,7 @@ typedef struct(int iAlignment, quad cStart)
 {    
     int m_count;
     PadToAlignment(8);    
-    pointer m_pData <format=hex>;
+    Pointer m_pData <format=hex>;
     
     if (m_count > 0)
     {    
@@ -258,7 +258,7 @@ typedef struct(int iAlignment, quad cStart)
 
 typedef struct(int iAlignment, quad cStart)
 {    
-    pointer m_bundleID <format=hex>;
+    Pointer m_bundleID <format=hex>;
     Format m_rigMemReqs;
     
     PadToAlignment(iAlignment);
@@ -266,13 +266,13 @@ typedef struct(int iAlignment, quad cStart)
 
 typedef struct(int iAlignment, quad cStart)
 {    
-    pointer m_pAnim <format=hex>;
-    pointer m_pRigToAnimMap <format=hex>;
+    Pointer m_pAnim <format=hex>;
+    Pointer m_pRigToAnimMap <format=hex>;
     Vector3 m_transformAtStartPos;
     Quaternion m_transformAtStartQuat;
     Vector3 m_transformAtEndPos;
     Quaternion m_transformAtEndQuat;
-    pointer m_pSourceTrajectoryChannel <format=hex>;
+    Pointer m_pSourceTrajectoryChannel <format=hex>;
     uint m_animSize;
     uint m_rigToAnimMapSize;
     uint m_trajectorySize;
@@ -295,14 +295,14 @@ typedef struct(quad cStart)
 {
     int m_numTracks;
     PadToAlignment(8);
-    pointer m_pEventTracks <format=hex>;
-    pointer m_pDataSizes <format=hex>;
+    Pointer m_pEventTracks <format=hex>;
+    Pointer m_pDataSizes <format=hex>;
     
     local quad cBak = FTell();
     if (m_numTracks > 0)
     {
         FSeek(cStart + m_pEventTracks);
-        pointer m_bundleID[m_numTracks] <format=hex>;
+        Pointer m_bundleID[m_numTracks] <format=hex>;
         
         FSeek(cStart + m_pDataSizes);      
         int m_dataSize[m_numTracks];
@@ -338,7 +338,7 @@ typedef struct
     short m_nodeID;    
     short m_numEntryConditions;
     PadToAlignment(8);
-    pointer m_pEntryConditionIndexes <format=hex>;
+    Pointer m_pEntryConditionIndexes <format=hex>;
     
     short m_sourceStateID;
     short m_destinationStateID;
@@ -355,11 +355,11 @@ typedef struct
     
     short m_numExitConditions;
     PadToAlignment(8);
-    pointer m_pExitConditionIndexes <format=hex>;
+    Pointer m_pExitConditionIndexes <format=hex>;
     short m_numExitBreakoutConditions;
     short m_numExitTransitionStates;
     PadToAlignment(8);    
-    pointer m_pExitTransitionStateIDs <format=hex>;
+    Pointer m_pExitTransitionStateIDs <format=hex>;
     
     pBak = FTell();
     
@@ -394,14 +394,14 @@ typedef struct
     TransitConditionDef m_type;
     byte m_invert;
     Skip(5);
-    pointer m_locateFn;
-    pointer m_dislocateFn;
-    pointer m_relocateFn;
-    pointer m_getMemReqsFn;
-    pointer m_initFn;
-    pointer m_updateFn;
-    pointer m_queueDepsFn;
-    pointer m_resetFn;    
+    Pointer m_locateFn;
+    Pointer m_dislocateFn;
+    Pointer m_relocateFn;
+    Pointer m_getMemReqsFn;
+    Pointer m_initFn;
+    Pointer m_updateFn;
+    Pointer m_queueDepsFn;
+    Pointer m_resetFn;    
     CreateTransitConditionData(m_type);
 } TransitConditionDefData<read=ReadTransitConditionDefData>;
 
@@ -417,7 +417,7 @@ string ReadTransitConditionDefData(TransitConditionDefData &data)
 
 typedef struct(int iCount, int pBase)
 {
-    pointer m_pTransitConditionDefs[iCount] <format=hex>;
+    Pointer m_pTransitConditionDefs[iCount] <format=hex>;
     
     local int i = 0;
     
@@ -433,13 +433,13 @@ typedef struct(int iAlignment, quad cStart)
     short m_defaultStartingStateID;
     short m_numStates;
     PadToAlignment(8);
-    pointer m_pStateDefs <format=hex>;
-    pointer m_pGlobalStateDef <format=hex>;
+    Pointer m_pStateDefs <format=hex>;
+    Pointer m_pGlobalStateDef <format=hex>;
     bool m_prioritiseGlobalTransitions;
     PadToAlignment(2);
     short m_numConditions;
     PadToAlignment(8);
-    pointer m_pConditions <format=hex>;
+    Pointer m_pConditions <format=hex>;
     
     FSeek(cStart + m_pStateDefs);
     StateDef m_stateDefs[m_numStates] <optimize=false>;
@@ -464,7 +464,7 @@ typedef struct
     Vector3 m_scales;
     Vector3 m_offsets;
     int m_lenght;
-    pointer m_sampledKeys <format=hex>;
+    Pointer m_sampledKeys <format=hex>;
 } CompressedDataBufferVector3;
 
 //Missing pointers
@@ -473,18 +473,18 @@ typedef struct
     Vector3 m_scales;
     Vector3 m_offsets;
     int m_lenght;
-    pointer m_pSampledKeyesX <format=hex>;
-    pointer m_pSampledKeyesY <format=hex>;
-    pointer m_pSampledKeyesZ <format=hex>;
+    Pointer m_pSampledKeyesX <format=hex>;
+    Pointer m_pSampledKeyesY <format=hex>;
+    Pointer m_pSampledKeyesZ <format=hex>;
 } CompressedDataBufferQuat;
 
 //Missing pointers
 typedef struct(int lenght)
 {
-    pointer m_pSourceTransformsPos <format=hex>;
-    pointer m_pSourceTransformsAtt <format=hex>;
-    pointer m_pSourceTransformsPosVel <format=hex>;
-    pointer m_pSourceTransformsAngVel <format=hex>;
+    Pointer m_pSourceTransformsPos <format=hex>;
+    Pointer m_pSourceTransformsAtt <format=hex>;
+    Pointer m_pSourceTransformsPosVel <format=hex>;
+    Pointer m_pSourceTransformsAngVel <format=hex>;
 } ClosestAnimSourceData;
 
 typedef struct(int iAlignment, quad cStart)
@@ -503,11 +503,11 @@ typedef struct(int iAlignment, quad cStart)
     float m_orientationScaleFactor;
     float m_influenceBetweenPosAndOrient;
     int m_numSources;
-    pointer m_pSourceDataArray <format=hex>;
+    Pointer m_pSourceDataArray <format=hex>;
     
     local quad cBak = FTell();
     FSeek(cStart + m_pSourceDataArray);
-    pointer m_sourceDataArray[m_numSources] <format=hex>;
+    Pointer m_sourceDataArray[m_numSources] <format=hex>;
     
     local int i = 0;
     for (i = 0; i < m_numSources; i++)
@@ -519,7 +519,7 @@ typedef struct(int iAlignment, quad cStart)
     FSeek(cBak);
     
     int m_numDescendants;
-    pointer m_pDescendantIDs <format=hex>;
+    Pointer m_pDescendantIDs <format=hex>;
     
     FSeek(cStart + m_pSourceDataArray);
     int m_descendantIDs[m_numDescendants];
@@ -531,9 +531,9 @@ typedef struct(int iAlignment, quad cStart)
 {
     int m_numAnimWeights;
     int m_numEntries;
-    pointer m_pWeights <format=hex>;
-    pointer m_pRigChannels <format=hex>;
-    pointer m_pAnimChannels <format=hex>;
+    Pointer m_pWeights <format=hex>;
+    Pointer m_pRigChannels <format=hex>;
+    Pointer m_pAnimChannels <format=hex>;
 
     FSeek(cStart + m_pWeights);
     float m_weights[m_numJointWeights];
@@ -609,7 +609,7 @@ typedef struct(int numJoints)
     bool minimiseRotation;
     bool keepUpright;
     PadToAlignment(4);
-    quad pPerJointParams <format=hex>;
+    Pointer pPerJointParams <format=hex>;
     
     local quad cBak = FTell();
     FSeek(cStart + pPerJointParams);
@@ -624,7 +624,7 @@ typedef struct(int iAlignment, quad cStart)
     int m_rootJointIndex;
     int m_numJoints;
     PadToAlignment(iAlignment);
-    quad m_pParams <format=hex>;
+    Pointer m_pParams <format=hex>;
     
     if (m_pParams)
     {
@@ -662,7 +662,7 @@ typedef struct(int iAlignment, quad cStart)
     bool m_useSecondaryArm;
     PadToAlignment(4);
     int m_numAimJoints;
-    pointer m_pIkParams <format=hex>;
+    Pointer m_pIkParams <format=hex>;
     
     if (m_pIkParams)
     {
@@ -769,7 +769,7 @@ typedef struct(int iAlignment, quad cStart)
 
 typedef struct(int iAlignment, quad cStart)
 {
-    pointer m_bundleID <format=hex>;
+    Pointer m_bundleID <format=hex>;
     
     PadToAlignment(iAlignment);
 } AttribPhysicsInit;
@@ -854,9 +854,9 @@ typedef struct(int iAlignment, quad cStart)
     
     PadToAlignment(iAlignment);
 
-    pointer m_pTable1 <format=hex>;
-    pointer m_pTable2 <format=hex>;
-    pointer m_pTable3 <format=hex>;
+    Pointer m_pTable1 <format=hex>;
+    Pointer m_pTable2 <format=hex>;
+    Pointer m_pTable3 <format=hex>;
     
     PadToAlignment(iAlignment);
     FSeek(cStart + m_pTable1);
@@ -940,12 +940,12 @@ typedef struct
 {
     local quad cStart = FTell();
     
-    pointer m_pNodeInitDataArray <format=hex>;
+    Pointer m_pNodeInitDataArray <format=hex>;
     short m_numNodeInitDatas;
     
     local quad cBak = FTell();
     FSeek(cStart + m_pNodeInitDataArray);
-    pointer m_pInitData[m_numNodeInitDatas] <format=hex>;
+    Pointer m_pInitData[m_numNodeInitDatas] <format=hex>;
     
     local int i = 0;
     for (i = 0; i < m_numNodeInitDatas; i++)
@@ -971,7 +971,7 @@ typedef struct(int iAlignment, quad cStart)
     PadToAlignment(4);
     
     CPConnection m_reverseInputCPConnection;
-    pointer m_pNodeInitData <format=hex>;
+    Pointer m_pNodeInitData <format=hex>;
     
     if (m_pNodeInitData)
     {
@@ -997,7 +997,7 @@ typedef struct(int iAlignment, quad cStart)
     PadToAlignment(2);
     CPConnection m_reverseInputCPConnection;
     PadToAlignment(16);
-    pointer m_pNodeInitData <format=hex>;
+    Pointer m_pNodeInitData <format=hex>;
     
     if (m_pNodeInitData)
     {
@@ -1033,8 +1033,8 @@ typedef struct(int iAlignment, quad cStart)
     bool m_wrapWeightsX;
     bool m_wrapWeightsY;
     PadToAlignment(8);
-    pointer m_pWeightsX <format=hex>;
-    pointer m_pWeightsY <format=hex>;
+    Pointer m_pWeightsX <format=hex>;
+    Pointer m_pWeightsY <format=hex>;
     
     FSeek(cStart + m_pWeightsX);
     float m_weightsX[m_numWeightsX];
@@ -1071,8 +1071,8 @@ typedef struct(int iAlignment, quad cStart)
 {
     int m_numEmittedMessage;
     PadToAlignment(8);
-    pointer m_pEmittedMessages <format=hex>;
-    pointer m_pActionTypes <format=hex>;
+    Pointer m_pEmittedMessages <format=hex>;
+    Pointer m_pActionTypes <format=hex>;
     PadToAlignment(iAlignment);
     FSeek(cStart + m_pEmittedMessages);
     EmittedMessageMap m_emittedMessages[m_numEmittedMessage] <optimize=false>;
@@ -1127,7 +1127,7 @@ typedef struct(int iAlignment, quad cStart)
     int m_numLimbs; Assert(m_numLimbs == 2);
     PadToAlignment(16);
 
-    pointer m_pChainInfo[2] <format=hex>;
+    Pointer m_pChainInfo[2] <format=hex>;
     
     PadToAlignment(16);
     local int i = 0;
@@ -1152,7 +1152,7 @@ typedef struct(int iAlignment, quad cStart)
     float m_closeFootbaseTolFrac;
     int m_numLimbs; Assert(m_numLimbs == 2); //If this is not true then I don't understand how this node works
     PadToAlignment(8);
-    pointer m_pLimbData[2] <format=hex>;
+    Pointer m_pLimbData[2] <format=hex>;
     
     local int i = 0;
     for (i = 0; i < 2; i++)
@@ -1209,17 +1209,17 @@ typedef struct(int iAlignment, quad cStart)
 {
     int m_axis;
     int m_numBoneMappings;
-    pointer m_pBoneMappings <format=hex>;
+    Pointer m_pBoneMappings <format=hex>;
     int m_numTrackIds;
     PadToAlignment(8);
-    pointer m_pTrackIds <format=hex>;
+    Pointer m_pTrackIds <format=hex>;
     int m_numEventIds;
     PadToAlignment(8);    
-    pointer m_pEventIds <format=hex>;
+    Pointer m_pEventIds <format=hex>;
     int m_numUnmappedBones;
     PadToAlignment(8);    
-    pointer m_pUnmappedQuatOffsets <format=hex>;
-    pointer m_pUnmappedBoneIDs <format=hex>;
+    Pointer m_pUnmappedQuatOffsets <format=hex>;
+    Pointer m_pUnmappedBoneIDs <format=hex>;
     
     FSeek(cStart + m_pBoneMappings);
     AdvancedMapping m_boneMappings[m_numBoneMappings] <optimize=false>;
@@ -1247,7 +1247,7 @@ typedef struct(int iAlignment, quad cStart)
 
 typedef struct(int iAlignment, quad cStart)
 {
-    pointer m_bundleID <format=hex>;
+    Pointer m_bundleID <format=hex>;
     
     PadToAlignment(iAlignment);
 } AttribCharacterControllerDef;
@@ -1257,7 +1257,7 @@ typedef struct(int iAlignment, quad cStart)
     short m_trajectoryBoneIndex;
     short m_numChannelAlphas;
     PadToAlignment(8);
-    pointer m_pChannelAlphas <format=hex>;
+    Pointer m_pChannelAlphas <format=hex>;
     
     if (m_numChannelAlphas > 0)
     {    
@@ -1310,7 +1310,7 @@ string ReadElementDescriptor(ElementDescriptor &data)
 
 typedef struct(int iAlignment, quad cStart)
 {   
-    pointer m_pTransformBuffer <format=hex>;
+    Pointer m_pTransformBuffer <format=hex>;
     
     FSeek(cStart + m_pTransformBuffer);
     local quad pStart = FTell();
@@ -1321,15 +1321,15 @@ typedef struct(int iAlignment, quad cStart)
     PadToAlignment(4);
     int m_numElements;
     PadToAlignment(8);
-    pointer m_pElementDescriptors <format=hex>;
-    pointer m_ppData <format=hex>;
-    pointer m_pUsedFlags <format=hex>;
+    Pointer m_pElementDescriptors <format=hex>;
+    Pointer m_ppData <format=hex>;
+    Pointer m_pUsedFlags <format=hex>;
     
     FSeek(pStart + m_pElementDescriptors);
     ElementDescriptor m_elementDescriptors[m_numElements];
     
     FSeek(pStart + m_ppData);
-    pointer m_pData[m_numElements] <format=hex>;
+    Pointer m_pData[m_numElements] <format=hex>;
     
     local int i = 0;
     for (i = 0; i < m_numElements; i++)
@@ -1346,11 +1346,11 @@ typedef struct(int iAlignment, quad cStart)
 {     
     int m_rigSize;
     int m_numJointLimits;
-    pointer m_ppJointLimits <format=hex>;
-    pointer m_pJointLimitsData <format=hex>;
+    Pointer m_ppJointLimits <format=hex>;
+    Pointer m_pJointLimitsData <format=hex>;
     
     FSeek(cStart + m_ppJointLimits);
-    pointer m_pJointLimits[m_rigSize] <format=hex>;
+    Pointer m_pJointLimits[m_rigSize] <format=hex>;
 
     FSeek(cStart + m_pJointLimitsData);
     JointLimitsParam m_jointLimits[m_numJointLimits] <optimize=false>;

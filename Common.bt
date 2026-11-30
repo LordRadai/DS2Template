@@ -78,8 +78,4 @@ string ReadColor32(DL_COLOR_32& data)
     return Str("%d, %d, %d, %d", data.r, data.g, data.b, data.a);
 }
 
-#ifndef INT_PTR
-typedef uquad Pointer <format=hex>;
-#else
-typedef uint  Pointer <format=hex>;
-#endif
+#include "Pointer.bt"

@@ -95,8 +95,8 @@ typedef struct
     int m_unchangingQuatNumChannels;
     QuantisationScaleAndOffsetVec3 m_unchangingPosQuantisationInfo;
     QuantisationScaleAndOffsetVec3 m_unchangingQuatQuantisationInfo;
-    quad m_pUnchangingPosData <format=hex>;
-    quad m_pUnchangingQuatData <format=hex>;
+    Pointer m_pUnchangingPosData <format=hex>;
+    Pointer m_pUnchangingQuatData <format=hex>;
     
     if  ( m_unchangingPosNumChannels > 0 && m_pUnchangingPosData != 0 )
     {   
@@ -182,10 +182,10 @@ typedef struct
     int m_sampledPosNumChannels;
     int m_sampledQuatNumChannels;
     PadToAlignment(8);
-    quad m_pSampledPosData <format=hex>;
-    quad m_pSampledPosQuantisationData <format=hex>;
-    quad m_pSampledQuatData <format=hex>;
-    quad m_pSampledQuatQuantisationData <format=hex>;
+    Pointer m_pSampledPosData <format=hex>;
+    Pointer m_pSampledPosQuantisationData <format=hex>;
+    Pointer m_pSampledQuatData <format=hex>;
+    Pointer m_pSampledQuatQuantisationData <format=hex>;
     
     if ( m_pSampledPosData != 0 )
     {
@@ -230,14 +230,14 @@ typedef struct
 
     TrajType m_trajType;
     PadToAlignment(8);
-    pointer m_pGetTrajAtTime <format=hex>;
+    Pointer m_pGetTrajAtTime <format=hex>;
     Format m_trajectoryInstanceMemReqs;
     float m_sampleFrequency;
     int m_numAnimFrames;
     QuantisationScaleAndOffsetVec3 m_sampledDeltaQuatKeysInfo;
     QuantisationScaleAndOffsetVec3 m_sampledDeltaQuatKeysInfo;
-    quad m_pSampledDeltaPosKeys <format=hex>;
-    quad m_pSampledDeltaQuatKeys <format=hex>;    
+    Pointer m_pSampledDeltaPosKeys <format=hex>;
+    Pointer m_pSampledDeltaQuatKeys <format=hex>;    
 
     if ( m_pSampledDeltaPosKeys )
         SampledPosKey m_translationSampleData[m_numAnimFrames];
@@ -250,19 +250,19 @@ SetForeColor(cGray);
 
 local quad pBak = FTell();
 
-pointer m_pFunctionTable;
+Pointer m_pFunctionTable;
 Format m_animInstanceMemoryRequirements;
 AnimType m_animType;
 bool m_isLocated;
 Skip(6);
-pointer m_pVar0 <format=hex>;
+Pointer m_pVar0 <format=hex>;
 float m_duration;
 float m_sampleFrequency;
 int m_numChannelSets;
 int m_numFrameSections;
 int m_numChannelSections;
 int m_maxNumCompChannels;
-quad m_pUnchangingPosCompToAnimMap <format=hex>;
+Pointer m_pUnchangingPosCompToAnimMap <format=hex>;
 
 if ( m_pUnchangingPosCompToAnimMap != 0 ) 
 {
@@ -273,7 +273,7 @@ if ( m_pUnchangingPosCompToAnimMap != 0 )
     FSeek(pBak);
 }
 
-quad m_pUnchangingQuatCompToAnimMap <format=hex>;
+Pointer m_pUnchangingQuatCompToAnimMap <format=hex>;
 
 if ( m_pUnchangingQuatCompToAnimMap != 0 ) 
 {
@@ -284,28 +284,28 @@ if ( m_pUnchangingQuatCompToAnimMap != 0 )
     FSeek(pBak);    
 }
 
-quad m_ppSampledPosCompToAnimMaps <format=hex>;
+Pointer m_ppSampledPosCompToAnimMaps <format=hex>;
 
 if ( m_ppSampledPosCompToAnimMaps != 0 ) 
 {
     pBak = FTell();
 
     FSeek(m_ppSampledPosCompToAnimMaps);
-    pointer m_pSampledPosCompToAnimMaps <format=hex>;
+    Pointer m_pSampledPosCompToAnimMaps <format=hex>;
     FSeek(m_pSampledPosCompToAnimMaps);
     CompToAnimChannelMap m_sampledPosCompToAnimMaps;
     
     FSeek(pBak);    
 }
 
-quad m_ppSampledQuatCompToAnimMaps <format=hex>;
+Pointer m_ppSampledQuatCompToAnimMaps <format=hex>;
 
 if ( m_ppSampledQuatCompToAnimMaps != 0 ) 
 {
     pBak = FTell();
     
     FSeek(m_ppSampledQuatCompToAnimMaps);
-    pointer m_pSampledQuatCompToAnimMaps <format=hex>;
+    Pointer m_pSampledQuatCompToAnimMaps <format=hex>;
     FSeek(m_pSampledQuatCompToAnimMaps);
     CompToAnimChannelMap m_sampledQuatCompToAnimMaps;
     
@@ -315,7 +315,7 @@ if ( m_ppSampledQuatCompToAnimMaps != 0 )
 QuantisationScaleAndOffsetVec3 m_posMeansQuantisationInfo;
 int m_sampledPosNumQuantisationSets;
 int m_sampledQuatNumQuantisationSets;
-quad m_pSampledPosQuantisationInfo <format=hex>;
+Pointer m_pSampledPosQuantisationInfo <format=hex>;
 
 if ( m_pSampledPosQuantisationInfo != 0 ) 
 {
@@ -327,7 +327,7 @@ if ( m_pSampledPosQuantisationInfo != 0 )
     FSeek(pBak);
 }
 
-quad m_pSampledQuatQuantisationInfo <format=hex>;
+Pointer m_pSampledQuatQuantisationInfo <format=hex>;
 
 if ( m_pSampledQuatQuantisationInfo != 0 )
 {
@@ -339,7 +339,7 @@ if ( m_pSampledQuatQuantisationInfo != 0 )
     FSeek(pBak);
 }
 
-quad m_pUnchangingData <format=hex>;
+Pointer m_pUnchangingData <format=hex>;
 
 if ( m_pUnchangingData != 0 ) ù
 {    
@@ -354,7 +354,7 @@ if ( m_pUnchangingData != 0 ) ù
 int m_maxSectionSize;
 PadToAlignment(8);
 
-quad m_pSectionStartFrames <format=hex>;
+Pointer m_pSectionStartFrames <format=hex>;
 
 if ( m_pSectionStartFrames != 0 ) 
 {
@@ -368,7 +368,7 @@ if ( m_pSectionStartFrames != 0 )
     FSeek(pBak);
 }
 
-quad m_pSectionSizes <format=hex>;
+Pointer m_pSectionSizes <format=hex>;
 
 if ( m_pSectionSizes != 0 )
 {
@@ -381,14 +381,14 @@ if ( m_pSectionSizes != 0 )
     FSeek(pBak);
 }
 
-quad m_ppSectionData <format=hex>;
+Pointer m_ppSectionData <format=hex>;
 
 if ( m_ppSectionData != 0 ) 
 {
     pBak = FTell();
     
     FSeek(m_ppSectionData);
-    pointer m_pSectionData[m_numFrameSections] <format=hex>;
+    Pointer m_pSectionData[m_numFrameSections] <format=hex>;
     
     local int i = 0;
     for (i = 0; i < m_numFrameSections; i++)
@@ -403,7 +403,7 @@ if ( m_ppSectionData != 0 )
     FSeek(pBak);
 }
 
-quad m_pTrajectoryData <format=hex>;
+Pointer m_pTrajectoryData <format=hex>;
 
 if ( m_pTrajectoryData != 0 ) 
 {

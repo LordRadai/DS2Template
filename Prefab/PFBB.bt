@@ -22,6 +22,8 @@
 LittleEndian();
 BitfieldRightToLeft();
 
+#include "../Pointer.bt"
+
 //------------------------------------------------
 // Enums
 //------------------------------------------------
@@ -179,7 +181,7 @@ void MarkVisited(int64 off)
 }
 
 typedef struct {
-    uint64 ptr <format=hex>;
+    Pointer ptr <format=hex>;
     if (ptr != 0) {
         local int64 cPos = FTell();
         FSeek(ptr);
@@ -211,9 +213,9 @@ typedef struct {
     short unk1A; Assert(unk1A == 1);
     short unk1C; Assert(unk1C == 1);
     short unk1E; Assert(unk1E == 1);
-    uint64 pRelocTable <format=hex>;   	    // -> PF_RELOC_TABLE (not itself relocated)
-    uint64 pParts <format=hex>;             // -> PF_PFBBIN_PARTS_BLOCK[partsCount]
-    uint64 pAssets <format=hex>;            // -> PF_PFBBIN_ASSET_BLOCK[assetCount]
+    Pointer pRelocTable <format=hex>;   	    // -> PF_RELOC_TABLE (not itself relocated)
+    Pointer pParts <format=hex>;             // -> PF_PFBBIN_PARTS_BLOCK[partsCount]
+    Pointer pAssets <format=hex>;            // -> PF_PFBBIN_ASSET_BLOCK[assetCount]
     ushort partsCount;
     ushort assetCount;
     uint pad3C <hidden=true>;
@@ -254,8 +256,8 @@ string ReadToken(PF_TOKEN &t)
 struct PF_BRANCH {
     uint tokenCount;
     uint pad04 <hidden=true>;
-    uint64 pThen <format=hex>;      // -> PF_NODE
-    uint64 pTokens <format=hex>;    // -> PF_TOKEN[tokenCount]
+    Pointer pThen <format=hex>;      // -> PF_NODE
+    Pointer pTokens <format=hex>;    // -> PF_TOKEN[tokenCount]
 
     local int64 ret = FTell();
     if (pTokens != 0 && tokenCount > 0) {
@@ -274,7 +276,7 @@ struct PF_CHUNK;
 struct PF_PFBBIN_ACTION_BLOCK {
     PF_ACTION_ID actionId;
     uint argCount;
-    uint64 pArgs <format=hex>;      // -> PF_CHUNK[argCount]
+    Pointer pArgs <format=hex>;      // -> PF_CHUNK[argCount]
 
     local int64 ret = FTell();
     if (pArgs != 0 && argCount > 0) {
@@ -295,10 +297,10 @@ struct PF_NODE {
     local int64 self = FTell();
     MarkVisited(self);
 
-    uint64 pNext <format=hex>;      // -> PF_NODE (next in chain), or 0
+    Pointer pNext <format=hex>;      // -> PF_NODE (next in chain), or 0
     PF_NODE_TYPE type;
     uint pad0C <hidden=true>;
-    uint64 pData <format=hex>;      // depends on type
+    Pointer pData <format=hex>;      // depends on type
 
     local int64 ret = FTell();
     if (pData != 0) {
@@ -505,7 +507,7 @@ typedef struct {
 
 typedef struct {
     uint64 size;
-    uint64 pData <format=hex>;
+    Pointer pData <format=hex>;
 
     local int64 ret = FTell();
     if (pData != 0 && size > 0) {
@@ -552,7 +554,7 @@ typedef struct {
 typedef struct {
     uint count;
     uint pad04 <hidden=true>;
-    uint64 pEvents <format=hex>;    // -> PF_NODE[count] (contiguous)
+    Pointer pEvents <format=hex>;    // -> PF_NODE[count] (contiguous)
 
     local int64 ret = FTell();
     if (pEvents != 0 && count > 0) {
@@ -565,7 +567,7 @@ typedef struct {
 struct PF_CHUNK {
     PF_CHUNK_TYPE type;
     uint pad04 <hidden=true>;
-    uint64 pData <format=hex>;
+    Pointer pData <format=hex>;
 
     local int64 ret = FTell();
     if (pData != 0) {
@@ -587,7 +589,7 @@ typedef struct {
     local PF_CHUNK_OWNER owner = g_attrOwner;   // read functions run later, so keep a copy
     uint id;
     uint valueCount;
-    uint64 pValues <format=hex>;    // -> PF_CHUNK[valueCount]
+    Pointer pValues <format=hex>;    // -> PF_CHUNK[valueCount]
 
     local int64 ret = FTell();
     if (pValues != 0 && valueCount > 0) {
@@ -624,7 +626,7 @@ typedef struct {
     WStringPtr path;                // source .sib
     uint type;                      // 0x63
     uint attributeCount;
-    uint64 pAttributes <format=hex>;
+    Pointer pAttributes <format=hex>;
 
     local int64 ret = FTell();
     if (pAttributes != 0 && attributeCount > 0) {
@@ -648,7 +650,7 @@ typedef struct {
     WStringPtr name;                // "OBJ"
     uint type;                      // 1
     uint attributeCount;
-    uint64 pAttributes <format=hex>;
+    Pointer pAttributes <format=hex>;
 
     local int64 ret = FTell();
     if (pAttributes != 0 && attributeCount > 0) {
