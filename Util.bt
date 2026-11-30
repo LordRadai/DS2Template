@@ -1,0 +1,4 @@
+wstring ReadSjis(string &s)
+{
+    return StringToWString(s, CHARSET_JAPANESE);
+}

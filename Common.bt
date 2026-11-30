@@ -1,0 +1,85 @@
+typedef struct {
+    float x;
+    float y;
+} DL_VECTOR2 <read=ReadVector2>;
+
+string ReadVector2(DL_VECTOR2& data)
+{
+    return Str("%.3f, %.3f", data.x, data.y);
+}
+
+typedef struct {
+    float  x;
+    float  y;
+    uint32 pad[2] <hidden=true>; Assert(pad[0] == 0 && pad[1] == 0, "Vector2 padding not zero");
+} DL_VECTOR2AL <read=ReadVector2AL>;
+
+string ReadVector2AL(DL_VECTOR2AL& data)
+{
+    return Str("%.3f, %.3f", data.x, data.y);
+}
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+} DL_VECTOR3 <read=ReadVector3>;
+
+string ReadVector3(DL_VECTOR3& data)
+{
+    return Str("%.3f, %.3f, %.3f", data.x, data.y, data.z);
+}
+
+typedef struct {
+    float  x;
+    float  y;
+    float  z;
+    uint32 pad <hidden=true>; Assert(pad == 0, "Vector3 padding not zero");
+} DL_VECTOR3AL <read=ReadVector3AL>;
+
+string ReadVector3AL(DL_VECTOR3AL& data)
+{
+    return Str("%.3f, %.3f, %.3f", data.x, data.y, data.z);
+}
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    float w;
+} DL_VECTOR4 <read=ReadVector4>;
+
+string ReadVector4(DL_VECTOR4& data)
+{
+    return Str("%.3f, %.3f, %.3f, %.3f", data.x, data.y, data.z, data.w);
+}
+
+typedef struct {
+    float x;
+    float y;
+    float z;
+    float w;
+} DL_VECTOR4AL <read=ReadVector4AL>;
+
+string ReadVector4AL(DL_VECTOR4AL& data)
+{
+    return Str("%.3f, %.3f, %.3f, %.3f", data.x, data.y, data.z, data.w);
+}
+
+typedef struct {
+    ubyte b;
+    ubyte g;
+    ubyte r;
+    ubyte a;
+} DL_COLOR_32 <read=ReadColor32>;
+
+string ReadColor32(DL_COLOR_32& data)
+{
+    return Str("%d, %d, %d, %d", data.r, data.g, data.b, data.a);
+}
+
+#ifndef INT_PTR
+typedef uquad Pointer <format=hex>;
+#else
+typedef uint  Pointer <format=hex>;
+#endif

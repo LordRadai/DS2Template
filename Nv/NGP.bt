@@ -10,20 +10,9 @@
 //  ID Bytes: 4E 56 47 32
 //------------------------------------------------
 
+#include "../Common.bt"
+
 LittleEndian();
-
-typedef struct {
-    float x;
-    float y;
-    float z;
-} DL_VECTOR3 <read=ReadVector3>;
-
-string ReadVector3(DL_VECTOR3& data)
-{
-    string buf;
-    SPrintf(buf, "%.3f , %.3f, %.3f", data.x, data.y, data.z);
-    return buf;
-}
 
 // NvLocationIdUtil
 //   NaviData : (dataIdx << 24) | 0xFFFFFF
@@ -68,11 +57,11 @@ typedef struct {
     int crossNodeNum;
     int partsGateIdxNum;
     NV_LOCATION_ID locationId;
-    uquad pGates <format=hex>;
-    uquad pGateConnections <format=hex>;
-    uquad pCrossNodes <format=hex>;
-    uquad pPartsGateIdx <format=hex>;
-    uquad pParts[partsNum] <format=hex, optimize=false>;
+    Pointer pGates <format=hex>;
+    Pointer pGateConnections <format=hex>;
+    Pointer pCrossNodes <format=hex>;
+    Pointer pPartsGateIdx <format=hex>;
+    Pointer pParts[partsNum] <format=hex, optimize=false>;
 } tag_NGP_HEADER_ST;
 
 // NvNaviGraphGate
@@ -181,7 +170,7 @@ typedef struct {
 
     NV_LOCATION_ID locationId;          // Hash key in NvNaviGraphWorld
     uint partsSize <format=hex>;
-    uquad pMapEntityStorage <format=hex>; // Runtime, zeroed by LoadFromMemory
+    Pointer pMapEntityStorage <format=hex>; // Runtime, zeroed by LoadFromMemory
     DL_VECTOR3 min;
     DL_VECTOR3 max;
     int vertexNum;
@@ -191,13 +180,13 @@ typedef struct {
     short gateStartIdx;
     ubyte bVar34; Assert(bVar34 == 1);
     ubyte pad35[3] <hidden=true>;
-    uquad pad38 <hidden=true>; Assert(pad38 == 0);
-    uquad pVertices <format=hex>;
-    uquad pAttributes <format=hex>;
-    uquad pNaviPolys <format=hex>;
-    uquad pNaviNodes <format=hex>;
-    uquad pPolyTree <format=hex>;
-    uquad pPolyTreeIdx <format=hex>;
+    byte pad38[8] <hidden=true>;
+    Pointer pVertices <format=hex>;
+    Pointer pAttributes <format=hex>;
+    Pointer pNaviPolys <format=hex>;
+    Pointer pNaviNodes <format=hex>;
+    Pointer pPolyTree <format=hex>;
+    Pointer pPolyTreeIdx <format=hex>;
 
     FSeek(pVertices);
     SetBackColor(cLtGray);
